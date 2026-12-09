@@ -38,6 +38,8 @@
 #define ERR_FILE        -5
 #define ERR_CANCELLED   -6   /* added by us: user answered 'n' to a
                                 confirmation question */
+#define ERR_NO_RENTAL   -7   /* added by us: no active rental for this
+                                vehicle (used by return_vehicle) */
 
 /* ------------------------- structures ------------------------ */
 

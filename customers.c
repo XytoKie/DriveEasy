@@ -64,7 +64,7 @@ Customer *add_customer(Customer *list, int *count)
         tmp = realloc(list, (size_t)new_cap * sizeof(Customer));
         if (tmp == NULL) {
             printf("Error: out of memory. Customer not added.\n");
-            return list;
+            return NULL;
         }
         list = tmp;
     }

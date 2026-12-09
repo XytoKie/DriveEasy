@@ -214,9 +214,12 @@ static int rent_vehicle(Vehicle *fleet, int vc,
         !read_int("Start month (MM): ", &start.month) ||
         !read_int("Start year (YYYY): ",&start.year))  return ERR_INVALID;
 
+    /* ASSUMPTION: start date must be a plausible date in the
+     * supported years. Backdated rentals are allowed down to
+     * MIN_YEAR; dates beyond next year are rejected as typos. */
     if (start.day < 1 || start.day > 31 ||
         start.month < 1 || start.month > 12 ||
-        start.year < CURRENT_YEAR || start.year > CURRENT_YEAR + 1)
+        start.year < MIN_YEAR || start.year > CURRENT_YEAR + 1)
         return ERR_INVALID;
 
     if (!read_int("Number of days (1..30): ", &days)) return ERR_INVALID;
@@ -270,7 +273,7 @@ static int return_vehicle(Vehicle *fleet, int vc, Rental *head)
     if (v == NULL) return ERR_NOT_FOUND;
 
     r = find_active_rental(head, vehicle_id);
-    if (r == NULL) return ERR_UNAVAILABLE;
+    if (r == NULL) return ERR_NO_RENTAL;
 
     if (!read_int("Actual days kept: ", &actual_days)) return ERR_INVALID;
     if (actual_days < 1) return ERR_INVALID;

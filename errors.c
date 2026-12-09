@@ -11,6 +11,7 @@ const char *error_message(int code)
         case ERR_MEMORY:      return "out of memory";
         case ERR_FILE:        return "file error";
         case ERR_CANCELLED:   return "operation cancelled";
+        case ERR_NO_RENTAL:   return "no active rental for this vehicle";
         default:              return "unknown error";
     }
 }

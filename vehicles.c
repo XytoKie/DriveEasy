@@ -149,7 +149,7 @@ Vehicle *add_vehicle(Vehicle *fleet, int *count)
         if (tmp == NULL) {
             /* old array is still valid and unchanged */
             printf("Error: out of memory. Vehicle not added.\n");
-            return fleet;
+            return NULL;
         }
         fleet = tmp;
     }
