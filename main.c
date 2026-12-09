@@ -13,10 +13,10 @@ int main(void)
      * Team members:
      * 1. Efe Dagli, Student ID: 100011973
      *    Responsible for: Vehicle management (V1-V7)
-     * 2. <Name Surname>, Student ID: <id>
+     * 2. Abigael Kieru, Student ID: 100012082
      *    Responsible for: Customer management (C1-C3),
      *    saving and loading
-     * 3. <Vasyl Khomenko>, Student ID: <100011724>
+     * 3. Vasyl Khomenko, Student ID: 100011724
      *    Responsible for: Renting, returning and payment
      * -------------------------------------------- */
 
