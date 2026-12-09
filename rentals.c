@@ -137,7 +137,7 @@ void print_active_rentals(const Rental *head, const Vehicle *fleet, int vc,
             if (cust[i].id == r->customer_id) { c = &cust[i]; break; }
 
         if (!any) {
-            printf("%-4s %-22s %-20s %-12s %-5s %-10s %s\n",
+            printf("%-4s %-22s %-20s %-10s %-5s %-10s %s\n",
                    "ID", "Vehicle", "Customer", "Start",
                    "Days", "Total", "Payment");
             printf("-------------------------------------------------"
@@ -193,6 +193,7 @@ static int rent_vehicle(Vehicle *fleet, int vc,
                         Rental **head)
 {
     int       customer_id, vehicle_id, days;
+    int       sd, sm, sy;               /* start-date parts */
     Date      start = {0};
     bool      insurance;
     Vehicle  *v;
@@ -210,9 +211,10 @@ static int rent_vehicle(Vehicle *fleet, int vc,
     if (v == NULL)         return ERR_NOT_FOUND;
     if (!v->available)     return ERR_UNAVAILABLE;
 
-    if (!read_int("Start day (DD): ",   &start.day)   ||
-        !read_int("Start month (MM): ", &start.month) ||
-        !read_int("Start year (YYYY): ",&start.year))  return ERR_INVALID;
+    if (!read_int("Start day (DD): ",   &sd)   ||
+        !read_int("Start month (MM): ", &sm) ||
+        !read_int("Start year (YYYY): ",&sy))  return ERR_INVALID;
+    start = make_date(sd, sm, sy);
 
     /* ASSUMPTION: start date must be a plausible date in the
      * supported years. Backdated rentals are allowed down to
@@ -327,4 +329,19 @@ void rental_management(Vehicle *fleet, int vc,
                 break;
         }
     } while (choice != 0);
+}
+
+/* -------------------------------------------------------------- */
+/* Date helpers                                                   */
+/* -------------------------------------------------------------- */
+
+/* Builds a Date from parts and returns it by value.  This is the
+ * "struct returned by value" return type required by the spec. */
+Date make_date(int day, int month, int year)
+{
+    Date d;
+    d.day   = day;
+    d.month = month;
+    d.year  = year;
+    return d;
 }

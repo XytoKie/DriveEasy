@@ -3,6 +3,11 @@
 
 #include "rental_agency.h"
 
+/* Builds a Date from its parts and returns it BY VALUE.  Added
+ * to cover the "struct returned by value" return type from the
+ * project spec (page 10). */
+Date make_date(int day, int month, int year);
+
 /* price_per_day * days + insurance_per_day(category) * days */
 float calculate_rental_cost(const Vehicle *v, int days, bool insurance);
 
