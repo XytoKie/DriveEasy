@@ -1,8 +1,11 @@
 #include "rental_agency.h"
 #include "vehicles.h"
+#include "customers.h"
+#include "rentals.h"
 #include "menus.h"
 #include "input.h"
 #include "errors.h"
+#include "files.h"
 
 int main(void)
 {
@@ -13,30 +16,47 @@ int main(void)
      * 2. <Name Surname>, Student ID: <id>
      *    Responsible for: Customer management (C1-C3),
      *    saving and loading
-     * 3. <Name Surname>, Student ID: <id>
+     * 3. <Vasyl Khomenko>, Student ID: <100011724>
      *    Responsible for: Renting, returning and payment
-     * --------------------------------------------
-     */
+     * -------------------------------------------- */
 
-    Vehicle  *fleet = NULL;
+    Vehicle  *fleet        = NULL;
     int       vehicle_count = 0;
-
-    /* The other two parts will use these once their .c files exist: */
-    Customer *customers = NULL;
+    Customer *customers    = NULL;
     int       customer_count = 0;
-    Rental   *rentals = NULL;
+    Rental   *rentals      = NULL;
 
     int choice;
 
-    /* On start: try to load the three data files.
-     * (load_vehicles() etc. are written by the files/rentals members;
-     *  until then the program simply starts with an empty fleet.) */
-    fleet = calloc((size_t)START_CAPACITY, sizeof(Vehicle));
+    /* -------- load on start -------- */
+    fleet = load_vehicles(VEHICLES_FILE, &vehicle_count);
     if (fleet == NULL) {
-        printf("Error: could not allocate memory.\n");
-        return 1;
+        printf("No saved vehicles found - starting with an empty fleet.\n");
+        fleet = calloc((size_t)START_CAPACITY, sizeof(Vehicle));
+        if (fleet == NULL) {
+            printf("Error: could not allocate memory.\n");
+            return 1;
+        }
+        vehicle_count = 0;
     }
 
+    customers = load_customers(CUSTOMERS_FILE, &customer_count);
+    if (customers == NULL) {
+        printf("No saved customers found - starting with an empty list.\n");
+        customers = calloc((size_t)START_CAPACITY, sizeof(Customer));
+        if (customers == NULL) {
+            free(fleet);
+            printf("Error: could not allocate memory.\n");
+            return 1;
+        }
+        customer_count = 0;
+    }
+
+    rentals = load_rentals(RENTALS_FILE);
+    if (rentals == NULL)
+        printf("No saved rentals found - starting with an empty list.\n");
+
+    /* -------- main loop -------- */
     do {
         choice = show_main_menu(fleet, vehicle_count);
 
@@ -46,24 +66,64 @@ int main(void)
                 break;
 
             case 2:
-                printf("Customer management is not implemented yet.\n");
+                customer_management(&customers, &customer_count);
                 break;
 
             case 3:
-                printf("Rentals & returns are not implemented yet.\n");
+                rental_management(fleet, vehicle_count,
+                                  customers, customer_count,
+                                  &rentals);
                 break;
 
             case 4:
-                printf("Saving is not implemented yet.\n");
+                if (save_all(fleet, vehicle_count,
+                             customers, customer_count,
+                             rentals) == OK)
+                    printf("All data saved.\n");
+                else
+                    printf("Error: could not save data.\n");
                 break;
 
-            case 5:
-                printf("Loading is not implemented yet.\n");
+            case 5: {
+                Vehicle  *nv;
+                Customer *nc;
+                Rental   *nr;
+                int       nvc = 0, ncc = 0;
+
+                nv = load_vehicles(VEHICLES_FILE, &nvc);
+                if (nv == NULL) {
+                    printf("Could not load vehicles - keeping current fleet.\n");
+                } else {
+                    free(fleet); fleet = nv; vehicle_count = nvc;
+                }
+
+                nc = load_customers(CUSTOMERS_FILE, &ncc);
+                if (nc == NULL) {
+                    printf("Could not load customers - keeping current list.\n");
+                } else {
+                    free(customers); customers = nc; customer_count = ncc;
+                }
+
+                nr = load_rentals(RENTALS_FILE);
+                if (nr == NULL) {
+                    printf("Could not load rentals - keeping current list.\n");
+                } else {
+                    free_rentals(rentals); rentals = nr;
+                }
+
+                printf("Data loaded.\n");
                 break;
+            }
 
             case 0:
-                if (read_yes_no("Save changes before exit? (y/n): "))
-                    printf("Saving is not implemented yet.\n");
+                if (read_yes_no("Save changes before exit? (y/n): ")) {
+                    if (save_all(fleet, vehicle_count,
+                                 customers, customer_count,
+                                 rentals) == OK)
+                        printf("All data saved.\n");
+                    else
+                        printf("Error: could not save data.\n");
+                }
                 break;
 
             default:
@@ -72,13 +132,9 @@ int main(void)
         }
     } while (choice != 0);
 
-    /* No global variables: all memory is freed here in main. */
+    free_rentals(rentals);
     free(customers);
     free(fleet);
-    /* Once rentals.c exists, also call: free_rentals(rentals);
-     * (the list is still empty / NULL at the moment) */
-    (void)customer_count;
-    (void)rentals;
 
     printf("Goodbye.\n");
     return 0;

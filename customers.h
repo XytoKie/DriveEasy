@@ -14,4 +14,8 @@ Customer *find_customer_by_id(Customer *list, int count, int id);
 /* Prints one table row (ID, first name, last name). */
 void print_customer(const Customer *c);
 
+void print_customer_header(void);
+void list_customers(const Customer *list, int count);
+void customer_management(Customer **list, int *count);
+
 #endif /* CUSTOMERS_H */

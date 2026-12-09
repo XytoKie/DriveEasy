@@ -28,4 +28,9 @@ void print_active_rentals(const Rental *head,
 /* Frees every node of the list (saves next before free). */
 void free_rentals(Rental *head);
 
+void rental_management(Vehicle *fleet, int vc,
+                       Customer *cust, int cc,
+                       Rental **head);
+
+
 #endif /* RENTALS_H */
